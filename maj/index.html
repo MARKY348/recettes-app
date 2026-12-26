@@ -37,8 +37,8 @@ svg{display:block}
 .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 #top .sec{background:var(--bg);color:var(--ink)}
 #list{padding-block:20px 40px}
-nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
-nav a{display:grid;justify-items:center;gap:3px;padding:9px 2px 8px;color:var(--soft);text-decoration:none;font-size:13px;font-weight:600;position:relative}
+nav{display:flex;justify-content:space-around;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
+nav a{display:grid;justify-items:center;gap:3px;padding:9px 2px 8px;color:var(--soft);text-decoration:none;font-size:clamp(12px,3.5vw,14px);font-weight:600;position:relative;white-space:nowrap}
 nav a[aria-current]{color:var(--ink)}nav a[aria-current] svg{background:var(--band);color:var(--bandink)}
 nav svg{width:52px;height:28px;padding:3px 0;border-radius:14px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:14px;scrollbar-width:none}
@@ -68,6 +68,7 @@ ol.st{list-style:none;padding:0;margin:8px 0 0;counter-reset:s}ol.st li{counter-
 .nut{background:var(--field);border-radius:16px;padding:16px;display:grid;gap:14px}.nut dl{margin:0}.nut .mac{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.nut .mac div{display:flex;flex-direction:column-reverse;justify-content:flex-end}.nut .mac dd{margin:0;font:800 clamp(21px,6.2vw,27px)/1.1 Gabarito,sans-serif;white-space:nowrap}.nut .mac dd span{font-size:15px;font-weight:600}.nut .mac dt{font-size:14px;color:var(--soft)}.nut .mac .c dd{color:var(--red)}
 .nut .oth{columns:2;column-gap:22px}.nut .oth div{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:7px 0;font-size:15px;break-inside:avoid}.nut .oth dd{margin:0;font-weight:600;white-space:nowrap}
 fieldset{border:0;padding:0;margin:0}legend{font:700 20px/1.2 Gabarito,sans-serif;padding:0;margin-bottom:10px}
+.set{display:grid;gap:12px;justify-items:start}.set p{margin:0}.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:600;border-radius:14px;min-height:44px;padding:0 16px}nav .dot{position:absolute;top:6px;left:calc(50% + 14px);width:10px;height:10px;border-radius:50%;background:var(--red)}
 .back{padding:0 6px 0 0;display:inline-flex;align-items:center;gap:6px}.back svg{width:20px}
 .dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--ok)}.dot.no{background:none;border:3px solid var(--red)}.dot.n{background:var(--line)}
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(680px,100%);max-width:none;height:100%;max-height:none;margin:0 auto}
@@ -240,7 +241,7 @@ function guessCat(name){const p=plain(name).replace(/oe/g,'oe');for(const[c,re]o
 </script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
-const I={book:'<path d="M12 6c-2-1.6-5-2-8-2v14c3 0 6 .4 8 2 2-1.6 5-2 8-2V4c-3 0-6 .4-8 2zm0 0v14"/>',jar:'<path d="M7 3h10v3H7zM6 9c0-2 1-3 2-3h8c1 0 2 1 2 3v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zM6 12h12M6 17h12"/>',pan:'<path d="M4 10h16v7a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM2 10h20M9 6V3M15 6V3M12 6V4"/>',cart:'<path d="M5 8h14l-1.4 12H6.4zM9 8c0-6 6-6 6 0M9 12v4M15 12v4"/>',x:'<path d="M5 5l14 14M19 5L5 19"/>',ok:'<path d="M4 12l6 6L20 6"/>',back:'<path d="M15 4l-8 8 8 8"/>',heart:'<path d="M12 20C4 14 3 10 4 7.500c1.500-3.500 6-3.500 8 0 2-3.500 6.500-3.500 8 0 1 2.500 0 6.500-8 12.500z"/>'};
+const I={book:'<path d="M12 6c-2-1.6-5-2-8-2v14c3 0 6 .4 8 2 2-1.6 5-2 8-2V4c-3 0-6 .4-8 2zm0 0v14"/>',jar:'<path d="M7 3h10v3H7zM6 9c0-2 1-3 2-3h8c1 0 2 1 2 3v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zM6 12h12M6 17h12"/>',pan:'<path d="M4 10h16v7a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM2 10h20M9 6V3M15 6V3M12 6V4"/>',gear:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>',cart:'<path d="M5 8h14l-1.4 12H6.4zM9 8c0-6 6-6 6 0M9 12v4M15 12v4"/>',x:'<path d="M5 5l14 14M19 5L5 19"/>',ok:'<path d="M4 12l6 6L20 6"/>',back:'<path d="M15 4l-8 8 8 8"/>',heart:'<path d="M12 20C4 14 3 10 4 7.500c1.500-3.500 6-3.500 8 0 2-3.500 6.500-3.500 8 0 1 2.500 0 6.500-8 12.500z"/>'};
 const ic=(n,f)=>`<svg viewBox="0 0 24 24" fill="${f||'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 /* dessins de remplacement, selon le type de plat */
 const ART={
@@ -274,35 +275,54 @@ async function addTo(c,items,msg,extra=[],extraUndo=[]){const ops=plan(S[c],item
  for(const o of ops){const id=o.id||newId(c),old=S[c].find(x=>x.id===id);jobs.push(put(c,id,{at:Date.now(),...o.d}));undo.push(old?put(c,id,old):del(c,id))}
  return act(jobs,msg,undo)}
 /* ---------- petits messages ---------- */
-let tt;function toast(m,undo,lab='Annuler'){const t=$('toast');t.replaceChildren(Object.assign(document.createElement('span'),{textContent:m}));if(undo){const b=document.createElement('button');b.textContent=lab;b.onclick=()=>{t.hidePopover();undo()};t.append(b)}else t.style.paddingRight='18px';
- try{t.hidePopover()}catch{}try{t.showPopover()}catch{}clearTimeout(tt);tt=setTimeout(()=>{try{t.hidePopover()}catch{}},undo?7000:4000)}
+let tt;function toast(m,undo,lab='Annuler',ms){const t=$('toast');t.replaceChildren(Object.assign(document.createElement('span'),{textContent:m}));if(undo){const b=document.createElement('button');b.textContent=lab;b.onclick=()=>{t.hidePopover();undo()};t.append(b)}else t.style.paddingRight='18px';
+ try{t.hidePopover()}catch{}try{t.showPopover()}catch{}clearTimeout(tt);tt=setTimeout(()=>{try{t.hidePopover()}catch{}},ms||(undo?7000:4000))}
 /* ---------- navigation ---------- */
-const NAV=[['recettes','Recettes','book'],['garde-manger','Garde-manger','jar'],['cuisiner','Quoi cuisiner','pan'],['epicerie','Épicerie','cart']];
+const NAV=[['recettes','Recettes','book'],['garde-manger','Garde-manger','jar'],['cuisiner','Cuisiner','pan'],['epicerie','Épicerie','cart'],...(window.local?[['parametres','Paramètres','gear']]:[])];
 const route=()=>decodeURIComponent(location.hash.slice(1))||'recettes';
-function go(){const r=route();if(r!==view){view=r;$('app').scrollTop=0;renderTop()}renderList();const cur=r.startsWith('r-')?'recettes':r;$('nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}"${cur===n[0]?' aria-current="page"':''}>${ic(n[2])}${n[1]}</a>`).join('')}
+function go(){const r=route();if(r!==view){view=r;$('app').scrollTop=0;renderTop()}renderList();const cur=r.startsWith('r-')?'recettes':r;$('nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}"${cur===n[0]?' aria-current="page"':''}>${ic(n[2])}${n[1]}${n[0]==='parametres'&&majDot()?'<i class="dot" title="Mise à jour prête"></i>':''}</a>`).join('')}
 const search=(k,ph)=>`<div class="find"><input type="search" id="q-${k}" data-q="${k}" placeholder="${ph}" aria-label="${ph}" value="${esc(S.q[k]||'')}"></div>`;
 const TOPS={
 recettes:()=>`<div class="row1"><h1>Nos recettes</h1><button class="pri" data-a="newRecipe">Ajouter</button></div>${search('r','Chercher un plat ou un ingrédient')}`,
 'garde-manger':()=>`<h1>Garde-manger</h1><div class="acts"><button class="pri" data-a="scan" data-k="receipt">Photographier une facture</button><button class="sec" data-a="typeList">Taper une liste</button></div><form data-f="quick" data-c="pantry"><input id="addp" placeholder="Ajouter: 2 L de lait" aria-label="Ajouter un aliment" autocomplete="off" enterkeyhint="done"><button class="pri">Ajouter</button></form>`,
 cuisiner:()=>`<h1>Quoi cuisiner?</h1><p class="sub">Tes recettes, comparées à ton garde-manger.</p>${search('c','Avec quoi? Ex.: poulet, riz')}`,
+parametres:()=>'<h1>Paramètres</h1>',
 epicerie:()=>`<h1>Épicerie</h1><form data-f="quick" data-c="grocery"><input id="addg" placeholder="Ajouter: 6 œufs" aria-label="Ajouter à la liste" autocomplete="off" enterkeyhint="done"><button class="pri">Ajouter</button></form>`};
 function renderTop(){const d=view.startsWith('r-');$('top').hidden=d;if(!d)$('topin').innerHTML=(TOPS[view]||TOPS.recettes)()}
 const pantryT=()=>S.pantry.map(p=>p.t?p:Object.assign(p,{t:toks(p.name)}));
 const plural=(n,a,b)=>n+' '+(n>1?b||a+'s':a);
 function stateTag(st){return!st.n?'':!st.miss.length?'<span class="tag ok">Tout est là</span>':`<span class="tag no">Il manque ${st.miss.length}</span>`}
 const hit=(r,q)=>{const words=plain(q).split(/[\s,]+/).filter(Boolean).map(x=>x.length>3?x.replace(/[sx]$/,''):x),t=plain([r.title,r.type,r.source,...(r.ing||[])].join(' '));return words.every(x=>t.includes(x))};
-const SAVE=()=>LO?`<section class="note" style="margin-top:34px;display:grid;gap:10px"><p>Tout est enregistré seulement sur ce téléphone. Fais une sauvegarde de temps en temps pour ne rien perdre.</p>${window.Telephone?.version?`<p class="sm">Version ${Telephone.version()}. Les mises à jour se font toutes seules.</p>`:''}<div class="acts" style="margin:0"><button class="pri" data-a="backup">Sauvegarder</button><button class="pri" data-a="restore">Restaurer</button></div></section>`:'';
+/* ---------- paramètres (téléphone) ---------- */
+const APK='https://raw.githubusercontent.com/MARKY348/recettes-app/main/Recettes.apk',MAJ={msg:'',busy:0};
+/* état des mises à jour donné par l'application Android 1.2 et plus: {pending: version prête ou 0, apk: vrai s'il faut réinstaller, name} */
+const majState=()=>{try{return JSON.parse(window.Telephone?.state?.()||'null')}catch{return null}};
+const majDot=()=>{const m=majState();return!!(m?.pending||m?.apk||MAJ.ready)};
+const SAVED=()=>{let t=0;try{t=+localStorage.getItem('sauvegarde')}catch{};return t?'Dernière sauvegarde: '+new Date(t).toLocaleDateString('fr-CA',{day:'numeric',month:'long',year:'numeric'})+'.':'Aucune sauvegarde pour l’instant.'};
+function settings(L){const m=majState(),T=window.Telephone,ready=m?m.pending:MAJ.ready;
+ L.innerHTML=`<div style="display:grid;gap:26px"><section class="set"><h2>Mises à jour</h2><p>${T?.version?`Tu utilises la <b>version ${T.version()}</b>${m?` (application ${esc(m.name)})`:''}.`:''}</p>
+ ${ready?`<p>${m?`La version ${ready}`:'Une nouvelle version'} est prête.</p><button class="pri" data-a="majUse">Utiliser maintenant</button>`:''}
+ ${!m||m.apk?`<p>${m?'Une nouvelle application est à installer.':'Pour chercher les mises à jour toi-même, installe la nouvelle application une seule fois.'} Elle remplace celle-ci et garde tes recettes.</p><a class="pri btn" href="${APK}">Télécharger l’application</a>`:''}
+ ${m?`<button class="${ready?'sec':'pri'}" data-a="majCheck"${MAJ.busy?' disabled':''}>${MAJ.busy?'Recherche en cours…':'Chercher une mise à jour'}</button><p class="sm" role="status">${esc(MAJ.msg)}</p>`:''}
+ <p class="sm">L’application cherche aussi les mises à jour toute seule quand tu l’ouvres.</p></section>
+ <section class="set"><h2>Sauvegarde</h2><p>Tout est enregistré seulement sur ce téléphone. Fais une sauvegarde de temps en temps pour ne rien perdre.</p><p class="sm">${SAVED()}</p><button class="pri" data-a="backup">Sauvegarder</button><button class="sec" data-a="restore">Restaurer une sauvegarde</button></section></div>`}
+const majUse=()=>{const T=window.Telephone;try{localStorage.setItem('majDe',T.version())}catch{}T.use?T.use():T.update()};
+window.updateState=r=>{clearTimeout(MAJ.t);const asked=MAJ.busy;MAJ.busy=0;
+ /* recherche demandée: on installe et on redémarre aussitôt */
+ if(asked&&r==='pret'&&majState()?.pending){MAJ.busy=1;MAJ.msg='Mise à jour trouvée. L’application redémarre…';go();setTimeout(majUse,900);return}
+ MAJ.msg=r==='erreur'?'La recherche n’a pas fonctionné. Vérifie ta connexion Internet et réessaie.':r==='ajour'?'Tu as déjà la dernière version.':'';if(!document.querySelector('dialog[open]'))go()};
 function renderList(){const L=$('list');
+ if(view==='parametres'&&LO)return settings(L);
  if(S.err){L.innerHTML=`<p class="note err">${esc(S.err)}</p>`;return}
  const need=view==='garde-manger'?['pantry']:view==='epicerie'?['grocery']:['recipes','pantry'];
  if(!need.every(c=>S.ready[c])){L.innerHTML='<div class="spin" role="status" aria-label="Chargement"></div>';return}
  if(view.startsWith('r-'))return detail(L,view.slice(2));(VIEWS[view]||VIEWS.recettes)(L)}
 const VIEWS={
 recettes(L){const R=[...S.recipes].sort((a,b)=>(b.at||0)-(a.at||0));
- if(!R.length){L.innerHTML=`<div class="empty">${BOOK}<h2>Le livre est prêt, il attend sa première recette</h2><p>Prends en photo une page de livre, importe des captures d'une vidéo, ou écris-la toi-même.</p><button class="pri big" data-a="scan" data-k="recipe">Partir d'une photo</button><button class="sec big" data-a="write">Écrire la recette</button></div>${SAVE()}`;return}
+ if(!R.length){L.innerHTML=`<div class="empty">${BOOK}<h2>Le livre est prêt, il attend sa première recette</h2><p>Prends en photo une page de livre, importe des captures d'une vidéo, ou écris-la toi-même.</p><button class="pri big" data-a="scan" data-k="recipe">Partir d'une photo</button><button class="sec big" data-a="write">Écrire la recette</button></div>`;return}
  const types=TYPES.filter(t=>R.some(r=>r.type===t)),p=pantryT();if(S.type&&S.type!=='fav'&&!types.includes(S.type))S.type='';
  const F=R.filter(r=>(!S.type||(S.type==='fav'?r.fav:r.type===S.type))&&hit(r,S.q.r||''));
- L.innerHTML=`<div class="chips">${[['','Toutes'],['fav','Favoris'],...types.map(t=>[t,t])].map(t=>`<button data-a="type" data-k="${t[0]}" aria-pressed="${S.type===t[0]}">${t[1]}</button>`).join('')}</div>`+(F.length?`<div class="cards">${F.map(r=>`<a class="card" href="#r-${esc(r.id)}">${pic(r)}<h3>${esc(r.title)}</h3><small>${[r.minutes&&r.minutes+' min',(n=>n?.cal!=null?nv(n.cal)+' cal':'')(nutPortion(r)),S.pantry.length?stateTag(recipeState(r,p)):''].filter(Boolean).join(' · ')}</small></a>`).join('')}</div>`:'<p>Aucune recette ne correspond.</p>')+SAVE()},
+ L.innerHTML=`<div class="chips">${[['','Toutes'],['fav','Favoris'],...types.map(t=>[t,t])].map(t=>`<button data-a="type" data-k="${t[0]}" aria-pressed="${S.type===t[0]}">${t[1]}</button>`).join('')}</div>`+(F.length?`<div class="cards">${F.map(r=>`<a class="card" href="#r-${esc(r.id)}">${pic(r)}<h3>${esc(r.title)}</h3><small>${[r.minutes&&r.minutes+' min',(n=>n?.cal!=null?nv(n.cal)+' cal':'')(nutPortion(r)),S.pantry.length?stateTag(recipeState(r,p)):''].filter(Boolean).join(' · ')}</small></a>`).join('')}</div>`:'<p>Aucune recette ne correspond.</p>')},
 'garde-manger'(L){if(!S.pantry.length){L.innerHTML=`<div class="empty">${draw('salad')}<h2>Qu'est-ce qu'il y a dans la cuisine?</h2><p>Photographie ta prochaine facture d'épicerie. Tu vérifies les catégories, puis tout se range ici.</p></div>`;return}
  L.innerHTML=`<p class="sm" style="margin-bottom:14px">${plural(S.pantry.length,'aliment')}. Touche un aliment pour le modifier.</p>${grouped(S.pantry,i=>`<div class="it"><button class="nm" data-a="edit" data-c="pantry" data-id="${esc(i.id)}">${esc(i.name)}</button><span class="q">${esc(fmt(i.qty,i.unit))}</span><button class="x" data-a="rm" data-c="pantry" data-id="${esc(i.id)}" aria-label="Retirer ${esc(i.name)}">${ic('x')}</button></div>`)}`},
 cuisiner(L){if(!S.recipes.length||!S.pantry.length){L.innerHTML=`<div class="empty">${draw('bowl')}<h2>${S.recipes.length?'Remplis ton garde-manger':'Ajoute d’abord quelques recettes'}</h2><p>Je compare tes recettes avec ce que tu as à la maison, et je te montre celles que tu peux faire tout de suite.</p><a href="#${S.recipes.length?'garde-manger':'recettes'}" class="tag" style="padding:12px 18px;color:inherit">${S.recipes.length?'Ouvrir le garde-manger':'Ouvrir les recettes'}</a></div>`;return}
@@ -408,8 +428,8 @@ $('fCover').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f&&S.dra
 $('fRest').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!LO)return;try{const n=await LO.restore(f);toast(`Sauvegarde restaurée: ${plural(n,'élément')}`)}catch(x){console.error(x);toast('Ce fichier n’est pas une sauvegarde de l’application.')}};
 /* touche Retour du téléphone: vrai si l'application l'a utilisée */
 window.goBack=()=>{if(D.open){leave();return true}const r=route();if(r==='recettes')return false;location.hash='recettes';return true};
-window.notice=toast;
-window.updateReady=apk=>toast(apk?'Une nouvelle version est à installer':'Nouvelle version prête',()=>Telephone.update(),apk?'Télécharger':'Utiliser');
+window.notice=m=>{if(m==='Sauvegarde enregistrée'){localStorage.setItem('sauvegarde',Date.now());if(view==='parametres')go()}toast(m)};
+window.updateReady=apk=>{if(!apk)MAJ.ready=1;go();toast(apk?'Une nouvelle version est à installer':'Nouvelle version prête',()=>Telephone.update(),apk?'Télécharger':'Utiliser',20000)};
 /* ---------- actions ---------- */
 const nutStr=n=>Object.fromEntries(Object.entries(n||{}).map(([k,v])=>[k,String(v).replace('.',',')]));
 const lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
@@ -444,6 +464,7 @@ edit:t=>{const i=S[t.dataset.c].find(x=>x.id===t.dataset.id);if(i)open('review',
 rm:t=>{const c=t.dataset.c,i=S[c].find(x=>x.id===t.dataset.id);return act([del(c,i.id)],`${i.name}: retiré`,[put(c,i.id,i)])},
 tick:t=>{const i=S.grocery.find(x=>x.id===t.dataset.id);return act([put('grocery',i.id,{...i,done:!i.done})])},
 store:()=>{const g=S.grocery.filter(i=>i.done);return addTo('pantry',g.map(i=>({name:i.name,qty:i.qty??null,unit:i.unit||'',cat:i.cat})),`${plural(g.length,'achat')} au garde-manger`,g.map(i=>del('grocery',i.id)),g.map(i=>put('grocery',i.id,i)))},
+majUse,majCheck:()=>{MAJ.busy=1;MAJ.msg='';Telephone.check();MAJ.t=setTimeout(()=>updateState('erreur'),90000);go()},
 backup:()=>LO.backup().catch(()=>toast('La sauvegarde n’a pas fonctionné.')),restore:()=>$('fRest').click(),
 copy:()=>{const cs=allCats(),s=S.grocery.filter(i=>!i.done).sort((a,b)=>cs.indexOf(a.cat)-cs.indexOf(b.cat)).map(i=>[fmt(i.qty,i.unit),i.name].filter(Boolean).join(' ')).join('\n');return(LO?LO.copy(s):navigator.clipboard.writeText(s)).then(()=>toast('Liste copiée'),()=>toast('La copie n’a pas fonctionné.'))},
 toGro:t=>{const r=rec(t.dataset.id),m=state(r.id).miss;return addTo('grocery',m.map(i=>buy(i,r,i.c.need)),`${plural(m.length,'ingrédient')} à l’épicerie`)},
@@ -466,5 +487,6 @@ hot?.ready?hot.ready(start):start(hot?.data);
  const tm=setTimeout(()=>{if(!C.every(c=>S.ready[c]))toast('Les données tardent à arriver. Vérifie ta connexion.')},10000);
  for(const c of C)db.collection(c).onSnapshot(s=>{if(s.metadata.fromCache&&s.empty&&!S.ready[c])return;S[c]=s.docs.map(d=>({...d.data(),id:d.id})).filter(d=>typeof(d.name??d.title)==='string');S.ready[c]=1;if(C.every(c=>S.ready[c]))clearTimeout(tm);renderList()},()=>{S.err='La connexion aux données est coupée. Recharge la page.';renderList()});
  window.Telephone?.ready?.();
+ if(LO)try{const o=localStorage.getItem('majDe');localStorage.removeItem('majDe');if(o&&+o<Telephone.version())toast('Mise à jour terminée: version '+Telephone.version())}catch{}
 })();
 }</script></body></html>
