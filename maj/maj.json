@@ -1,5 +1,5 @@
 {
- "version": 3,
+ "version": 4,
  "apk": 2,
  "apkMin": 2,
  "apkUrl": "https://raw.githubusercontent.com/MARKY348/recettes-app/main/Recettes.apk",
@@ -8,6 +8,6 @@
   "lecture.js": "038a58eafddaf11f618cc99c120ace1c29381130aabf839c8ef37b19009c292a",
   "local.js": "21007330795268d428fcca021db588e692db6fe951cf58f2572b09e964e62454",
   "ocr.js": "29feb3c36947d7b2d7fd4864147c537ae9d72eb2b9c090d448f612642114f282",
-  "version.txt": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2"
+  "version.txt": "7de1555df0c2700329e815b93b32c571c3ea54dc967b89e81ab73b9972b72d1d"
  }
 }
