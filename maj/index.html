@@ -71,7 +71,7 @@ ol.st{list-style:none;padding:0;margin:8px 0 0;counter-reset:s}ol.st li{counter-
 fieldset{border:0;padding:0;margin:0}legend{font:700 20px/1.2 Gabarito,sans-serif;padding:0;margin-bottom:10px}
 .set{display:grid;gap:12px;justify-items:start}.set p{margin:0}.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:600;border-radius:14px;min-height:44px;padding:0 16px}nav .dot{position:absolute;top:6px;left:calc(50% + 14px);width:10px;height:10px;border-radius:50%;background:var(--red)}
 .back{padding:0 6px 0 0;display:inline-flex;align-items:center;gap:6px}.back svg{width:20px}
-.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--ok)}.dot.no{background:none;border:3px solid var(--red)}.dot.n{background:var(--line)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--ok)}.dot.no{background:none;border:3px solid var(--red)}.dot.half{border:3px solid var(--red);background:linear-gradient(90deg,var(--red) 50%,transparent 50%)}.dot.maybe{background:none;border:3px solid var(--soft)}.lack{color:var(--red);font-weight:600}.dot.n{background:var(--line)}
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(680px,100%);max-width:none;height:100%;max-height:none;margin:0 auto}
 dialog::backdrop{background:#1b0f2099}
 dialog[open]{display:flex;flex-direction:column}
@@ -110,12 +110,12 @@ const GROUPS={
 'Boissons':['Jus','Boissons gazeuses','Eaux','Café et thé','Bières, vins et alcools'],
 'Autres':['Aliments pour bébé','Repas préparés','Autre']};
 const CATS=Object.values(GROUPS).flat();
-const UNITS=['','g','kg','ml','l','lb','oz','tasse','c. à soupe','c. à thé','douzaine','paquet','sac','boîte','conserve','pot','bouteille','botte','gousse','tranche','branche','pincée'];
+const UNITS=['','g','kg','ml','l','lb','oz','tasse','c. à soupe','c. à thé','douzaine','paquet','sac','boîte','conserve','pot','bouteille','botte','gousse','tranche','feuille','branche','pincée'];
 const TYPES=['Déjeuner','Entrée','Soupe','Salade','Plat principal','Accompagnement','Collation','Dessert','Pain et pâte','Sauce','Boisson','Autre'];
 const plain=s=>String(s??'').toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’`]/g,"'");
 const UA=[['kg','kg|kilos?|kilogrammes?'],['g','g|gr|grammes?'],['ml','ml|millilitres?'],['l','l|litres?'],['lb','lbs?|livres?'],['oz','oz|onces?'],['tasse','tasses?|cups?'],
 ['c. à soupe','c\\.? ?a ?s(?:oupe|\\.)?|cuilleres? a (?:soupe|table)|cuillerees? a soupe|cas|cs|tbsp'],['c. à thé','c\\.? ?a ?(?:the|cafe|t\\.?|c\\.?)|cuilleres? a (?:the|cafe)|cuillerees? a (?:the|cafe)|cac|cc|tsp'],
-['douzaine','douzaines?'],['paquet','paquets?|pqts?|sachets?|emballages?'],['sac','sacs?'],['boîte','boites?'],['conserve','conserves?|cannes?'],['pot','pots?'],['bouteille','bouteilles?'],['botte','bottes?|bouquets?|paquets? de brins'],['gousse','gousses?'],['tranche','tranches?'],['branche','branches?|brins?|tiges?'],['pincée','pincees?']];
+['douzaine','douzaines?'],['paquet','paquets?|pqts?|sachets?|emballages?'],['sac','sacs?'],['boîte','boites?'],['conserve','conserves?|cannes?'],['pot','pots?'],['bouteille','bouteilles?'],['botte','bottes?|bouquets?|paquets? de brins'],['gousse','gousses?'],['tranche','tranches?'],['feuille','feuilles?'],['branche','branches?|brins?|tiges?'],['pincée','pincees?']];
 const FR={'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3,'⅛':.125,'⅜':.375,'⅝':.625,'⅞':.875};
 const N1='(?:\\d+\\s+\\d+\\s*/\\s*\\d+|\\d+\\s*/\\s*\\d+|\\d+(?:[.,]\\d+)?\\s*[½¼¾⅓⅔⅛⅜⅝⅞]|\\d+(?:[.,]\\d+)?|[½¼¾⅓⅔⅛⅜⅝⅞])';
 function num(s){s=String(s??'').trim().replace('⁄','/');let m;
@@ -133,7 +133,10 @@ function parse(line){
  const takeUnit=(r)=>{const p=plain(r);for(const[u,re]of UA){const k=p.match(new RegExp('^(?:'+re+')(?=$|\\s|\\.(?:\\s|$))\\.?\\s*'));if(k&&p.length===r.length)return[u,r.slice(k[0].length)]}return['',r]};
  if(m){qty=num(m[2]||m[1]);[unit,s]=takeUnit(m[3])}
  else if(m=s.match(/^(une?|quelques|demi[- ]|douzaine|pincée)\s*(.+)$/i)){const w=plain(m[1]);if(/^une?$/.test(w)){const t=takeUnit(m[2]);if(t[0]){qty=1;unit=t[0];s=t[1]}else{qty=1;s=m[2]}}else if(w==='pincee'){qty=1;unit='pincée';s=m[2]}else if(w==='douzaine'){qty=1;unit='douzaine';s=m[2]}}
+ /* « Rôti de porc cuit – environ 16 tranches fines », « Tranches de fromage suisse – 4 » */
+ else if(m=s.match(new RegExp('^(.+?)(?:\\s+[–—-]\\s*(?:environ\\s+)?|\\s+environ\\s+)('+N1+')(?:\\s*(?:-|–|à|a|ou)\\s*('+N1+'))?(?:\\s+|(?=[a-zA-Z])|$)([^\\d%]*)$'))){qty=num(m[3]||m[2]);const t=takeUnit(m[4].trim()),x=t[1].replace(/^(?:de |d'|d’)/i,'').trim();unit=t[0];s=m[1];if(x)note=x+(note?', '+note:'')}
  else if(m=s.match(new RegExp('^(.+?)[\\s,:]+x?\\s*('+N1+')\\s*([^\\d%]*)$'))){const t=takeUnit(m[3].trim());if(!t[1].trim()){qty=num(m[2]);unit=t[0];s=m[1]}}
+ if(m&&qty!=null&&!unit){const t=takeUnit(s);if(t[0]&&/^(?:de |d'|d’)/i.test(t[1])){unit=t[0];s=t[1]}}
  s=s.replace(/^(?:de la |de l'|de l’|du |des |de |d'|d’)/i,'').trim();
  const c=s.indexOf(',');if(c>1){note=(s.slice(c+1).trim()+(note?', '+note:''));s=s.slice(0,c).trim()}
  s=s.replace(/\s+au goût$/i,'').replace(/\b([bn]?)oeuf/gi,'$1œuf');return{qty,unit,name:s||String(line).trim(),note,optional}}
@@ -158,11 +161,19 @@ function check(ing,pantry,mult=1){
  const found=pantry.filter(p=>alts.some(a=>matches(a,p.t||toks(p.name))));
  if(!found.length)return{s:'no',need:ing.qty==null?null:ing.qty*mult,items:[]};
  if(ing.qty==null)return{s:'ok',items:found};
- const[f,k]=fam(ing.unit);let sum=0;
- for(const p of found){const[pf,pk]=fam(p.unit);if(p.qty==null||pf!==f)return{s:'ok',items:found};sum+=p.qty*pk}
- const need=ing.qty*mult*k;return sum>=need*.97?{s:'ok',items:found}:{s:'short',need:(need-sum)/k,items:found}}
+ let sum=0;const each=[];
+ for(const p of found){if(p.qty==null)return{s:'ok',items:found};const q=conv(p,ing);if(q==null)return{s:'doubt',items:found};sum+=q;each.push(fam(p.unit)[0]===fam(ing.unit)[0])}
+ const need=ing.qty*mult,near=each.some(x=>!x);return sum>=need*(near?.9:.97)?{s:'ok',items:found}:{s:'short',need:near?rnd(need-sum,ing.unit):need-sum,near,items:found}}
+/* quantité du garde-manger exprimée dans l'unité de la recette, au besoin par le poids; null si on ne peut pas comparer */
+const rnd=(q,u)=>u==='g'||u==='ml'?Math.ceil(q/10)*10:/^(kg|l|lb|oz)$/.test(u)?+q.toFixed(1)||.1:Math.ceil(q*4)/4;
+function conv(p,ing){const[pf,pk]=fam(p.unit),[f,k]=fam(ing.unit);if(pf===f)return p.qty*pk/k;
+ const a=ing.name.split(/\s+ou\s+/i).map(n=>aliment(n,ing.note)).find(Boolean);if(!a||a[4]===0)return null;
+ const x={...a[3]};delete x.chair;
+ /* la taille d'un paquet ou d'un pot n'est connue que si elle est dans la table ou dans le nom */
+ if(/^(paquet|sac|boîte|conserve|pot|bouteille)$/.test(p.unit)&&!x[p.unit]&&!/\d\s*(kg|gr?|lbs?|ml|l|oz)\b/i.test(p.name))return null;const buy=[a[0],a[1],x.achat||a[2],x,a[4]],use=[a[0],a[1],a[2],x,a[4]];
+ const have=grammes({qty:p.qty,unit:p.unit,name:p.name,note:''},buy),one=grammes(ing,use)/ing.qty;return have>0&&one>0?have/one:null}
 function recipeState(r,pantry,mult=1){const rows=(r.ing||[]).map(l=>/:\s*$/.test(l)?{head:l.replace(/:\s*$/,'')}:{...parse(l),line:l}).map(i=>i.head?i:{...i,c:check(i,pantry,mult)});
- const miss=rows.filter(i=>i.c&&(i.c.s==='no'||i.c.s==='short'));return{rows,miss,n:rows.filter(i=>i.c).length}}
+ const miss=rows.filter(i=>i.c&&(i.c.s==='no'||i.c.s==='short'));return{rows,miss,doubt:rows.filter(i=>i.c&&i.c.s==='doubt'),n:rows.filter(i=>i.c).length}}
 /* fusionne des achats avec l'existant; rend les écritures à faire */
 function plan(existing,items){const ops=[];const pool=existing.map(e=>({id:e.id,d:{...e}}));
  for(const it of items){const t=toks(it.name);const[f,k]=fam(it.unit);
@@ -229,7 +240,7 @@ function nutOf(r){if(r.v)return{steps:r.steps||[],nut:r.nut||null,par:r.nutPar||
 ["(?:boeuf|steak|viande).*hache|boulettes? de (?:viande|boeuf)(?![a-z])",225,115,0,[215,18.59,0,15,0,0,5.71,68,66,295,15,2.09]],
 ["boeuf.*(?:cuit|roti froid|effiloche)",140,150,{"tranche":30},[218,26.41,0,11.64,0,0,4.42,85,35,214,6,2.16]],
 ["(?:boeuf|cubes?).*(?:ragout|braiser|bourguignon|mijoter)|cubes? de boeuf(?![a-z])",150,0,0,[128,21.75,0.16,4.48,0,0,1.86,64,80,367,13,2.12]],
-["palourde.*boeuf|boeuf.*palourde|(?:roti|epaule|palette).*boeuf|roti(?![a-z])",150,1200,0,[244,19.23,0,17.98,0,0,7.25,91,62,290,17,1.67]],
+["palourde.*boeuf|boeuf.*palourde|(?:roti|epaule|palette).*boeuf|rotis?(?! de (?:porc|veau|dinde|agneau|poulet))(?![a-z])",150,1200,0,[244,19.23,0,17.98,0,0,7.25,91,62,290,17,1.67]],
 ["bavette(?![a-z])|flanc(?![a-z])",150,200,0,[155,21.22,0,7.17,0,0,2.98,65,54,328,25,1.55]],
 ["filets? mignons?.*boeuf",150,170,0,[247,19.61,0,18.16,0,0,8.41,85,50,302,23,1.42]],
 ["poitrine de boeuf(?![a-z])|brisket(?![a-z])",150,1200,0,[169,20.15,0,9.86,0,0,3.7,67,79,349,13,1.98]],
@@ -242,9 +253,9 @@ function nutOf(r){if(r.v)return{steps:r.steps||[],nut:r.nut||null,par:r.nutPar||
 ["cotes? levees?(?![a-z])|travers(?![a-z])",0,500,{"chair":0.6},[189,19.34,0,11.82,0,0,2.37,74,63,318,22,0.85]],
 ["cotelettes?(?![a-z])|longe de porc(?![a-z])|cotes? de porc(?![a-z])|escalopes?.*porc",150,150,0,[170,20.71,0,9.03,0,0,2.99,69,55,343,19,0.63]],
 ["epaule.*porc|soc.*porc|porc(?![a-z])",150,1500,{"tranche":30},[236,17.18,0,17.99,0,0,6.24,71,65,302,15,1.05]],
-["pancetta(?![a-z])|bacon(?![a-z])|lardons?(?![a-z])|lard(?![a-z])",225,28,{"tranche":28},[417,12.62,1.28,39.69,0,1,13.3,66,662,198,5,0.41]],
+["pancetta(?![a-z])|bacon(?![a-z])|lardons?(?![a-z])|lard(?![a-z])",225,28,{"tranche":28,"achat":375},[417,12.62,1.28,39.69,0,1,13.3,66,662,198,5,0.41]],
 ["prosciutto(?![a-z])|speck(?![a-z])",140,15,{"tranche":15},[163,16.6,3.83,8.6,1.3,0,2.94,57,1143,287,24,1.02]],
-["jambon(?![a-z])",150,28,{"tranche":28},[163,16.6,3.83,8.6,1.3,0,2.94,57,1143,287,24,1.02]],
+["jambon(?![a-z])",150,28,{"tranche":28,"achat":175},[163,16.6,3.83,8.6,1.3,0,2.94,57,1143,287,24,1.02]],
 ["pepperoni(?![a-z])",140,5,{"tranche":5},[504,19.25,1.18,46.28,0,0,17.71,97,1582,274,19,1.33]],
 ["chorizo(?![a-z])",140,100,{"tranche":5},[455,24.1,1.86,38.27,0,0,14.38,88,1235,398,8,1.59]],
 ["salami(?![a-z])|saucissons?(?![a-z])|capicollo(?![a-z])|mortadelle(?![a-z])",140,100,{"tranche":12},[336,21.85,2.4,25.9,0,0.96,9.32,89,1740,316,15,1.56]],
@@ -318,7 +329,7 @@ function nutOf(r){if(r.v)return{steps:r.steps||[],nut:r.nut||null,par:r.nutPar||
 ["beurres? d'arachides?(?![a-z])",272,0,0,[598,22.21,22.31,51.36,5,10.49,10.32,0,426,558,49,1.74]],
 ["beurres? d'amandes?(?![a-z])|beurres? de noix(?![a-z])",265,0,0,[614,20.96,18.82,55.5,10.3,4.43,4.15,0,7,748,347,3.49]],
 ["beurre.*(?:non sale|doux|sans sel)",240,0,{"paquet":454},[717,0.85,0.06,81.11,0,0.06,50.49,215,11,24,24,0.02]],
-["beurre(?![a-z])",240,0,{"paquet":454},[717,0.85,0.06,81.11,0,0.06,51.37,215,643,24,24,0.02]],
+["beurre(?![a-z])",240,0,{"paquet":454,"achat":454},[717,0.85,0.06,81.11,0,0.06,51.37,215,643,24,24,0.02]],
 ["margarine(?![a-z])",240,0,0,[713,0.22,0.75,80.17,0,0,14.22,0,657,17,3,0]],
 ["graisse vegetale(?![a-z])|shortening(?![a-z])|saindoux(?![a-z])|crisco(?![a-z])|ghee(?![a-z])",205,0,0,[900,0,0,100,0,0,40.3,56,0,0,0,0]],
 ["huile.*(?:friture|frire)",230,0,0,0],
@@ -375,7 +386,7 @@ function nutOf(r){if(r.v)return{steps:r.steps||[],nut:r.nut||null,par:r.nutPar||
 ["bicarbonate(?![a-z])|soda a pate(?![a-z])",230,0,0,[0,0,0,0,0,0,0,0,27360,0,0,0]],
 ["levure nutritionnelle(?![a-z])|levure alimentaire(?![a-z])",60,0,0,[325,40.44,41.22,7.61,26.9,0,1,0,51,955,30,2.17]],
 ["levure(?![a-z])",200,0,{"paquet":8},[325,40.44,41.22,7.61,26.9,0,1,0,51,955,30,2.17]],
-["gelatine(?![a-z])",150,0,{"paquet":7},[335,85.6,0,0.1,0,0,0.07,0,196,16,55,1.11]],
+["gelatine(?![a-z])",150,0,{"paquet":7,"feuille":2},[335,85.6,0,0.1,0,0,0.07,0,196,16,55,1.11]],
 ["cassonade(?![a-z])|sucre brun(?![a-z])|sucre demerara(?![a-z])|vergeoise(?![a-z])",225,0,0,[380,0.12,98.09,0,0,97.02,0,0,28,133,83,0.71]],
 ["sucre (?:a glacer|glace|en poudre|impalpable)(?![a-z])",125,0,0,[389,0,99.77,0,0,97.81,0,0,2,2,1,0.06]],
 ["sucre vanille(?![a-z])",210,8,{"paquet":8},[387,0,99.98,0,0,99.8,0,0,1,2,1,0.05]],
@@ -397,7 +408,7 @@ function nutOf(r){if(r.v)return{steps:r.steps||[],nut:r.nut||null,par:r.nutPar||
 ["guimauves?(?![a-z])",53,7,0,[318,1.8,81.3,0.2,0.1,57.56,0.06,0,80,5,3,0.23]],
 ["pates? feuilletee(?![a-z])",0,225,{"paquet":397},[551,7.3,45.1,38.1,1.5,0.74,9.64,0,249,61,10,2.56]],
 ["pates? (?:a tarte|brisee|sablee)(?![a-z])|abaisses?(?![a-z])|croutes? (?:a|de) tartes?(?![a-z])|fonds? de tarte(?![a-z])",0,180,{"paquet":360},[468,5.52,46.79,28.74,1.4,0,8.13,0,353,91,20,2.26]],
-["pates? phyllo(?![a-z])|phyllo(?![a-z])|filo(?![a-z])",0,19,{"paquet":454},[299,7.1,52.6,6,1.9,0.18,1.47,0,483,74,11,3.21]],
+["pates? phyllo(?![a-z])|phyllo(?![a-z])|filo(?![a-z])",0,19,{"paquet":454,"feuille":19},[299,7.1,52.6,6,1.9,0.18,1.47,0,483,74,11,3.21]],
 ["pates? a (?:pizza|pain)(?![a-z])",0,450,0,[277,8.6,50.2,4.3,3.2,0.31,0.96,0,574,114,91,2.71]],
 ["pains? (?:a )?(?:hamburgers?|burgers?|hot-? ?dogs?|sous-marin)(?![a-z])|brioches?(?![a-z])",0,50,0,[279,9.77,50.12,3.91,1.8,7.28,0.84,0,494,122,144,3.43]],
 ["muffins? anglais(?![a-z])",0,57,0,[227,8.87,44.17,1.69,3.5,3.53,0.73,0,425,109,163,4]],
@@ -410,7 +421,7 @@ function nutOf(r){if(r.v)return{steps:r.steps||[],nut:r.nut||null,par:r.nutPar||
 ["tortillas?(?![a-z])|wraps?(?![a-z])",0,49,{"paquet":490},[306,8.2,49.38,7.99,3.5,3.71,2.92,0,736,125,146,3.63]],
 ["baguettes?(?![a-z])|ciabattas?(?![a-z])|pains? (?:ciabatta|croute|francais|kaiser)(?![a-z])|focaccia(?![a-z])|petits? pains?(?![a-z])",45,90,{"tranche":30},[277,8.6,50.2,4.3,3.2,0.31,0.96,0,574,114,91,2.71]],
 ["pains?.*(?:ble entier|grains?|multi|complet|brun)",45,600,{"tranche":36},[252,12.45,42.71,3.5,6,4.34,0.72,0,455,254,161,2.47]],
-["pains?(?![a-z])",45,80,{"tranche":36},[266,8.85,49.42,3.33,2.7,5.67,0.7,0,490,126,144,3.61]],
+["pains?(?![a-z])",45,80,{"tranche":36,"achat":675},[266,8.85,49.42,3.33,2.7,5.67,0.7,0,490,126,144,3.61]],
 ["craquelins?(?![a-z])|biscuits? soda(?![a-z])|ritz(?![a-z])|biscottes?(?![a-z])",70,3.5,0,[492,7.23,63.51,23.21,2.3,8.14,5.45,0,882,119,154,4.47]],
 ["croustilles? de mais(?![a-z])|nachos?(?![a-z])|tortilla chips(?![a-z])|tostitos(?![a-z])",30,2,{"sac":300},[445,8.7,71.6,15.2,4.8,0,2.91,3,1003,272,159,1.63]],
 ["croustilles?(?![a-z])|chips(?![a-z])",25,2,{"sac":200},[502,4.56,64.76,26.14,3.2,0.63,6.76,0,450,760,29,1.11]],
@@ -420,7 +431,7 @@ function nutOf(r){if(r.v)return{steps:r.steps||[],nut:r.nut||null,par:r.nutPar||
 ["(?:pates|spagh\\w*|macaronis?|pennes?|linguines?|fett?uc\\w*|rotinis?|fusillis?|farfalles?|lasagnes?|rigatonis?|orzo|coquilles|cannellonis?|manicottis?|tagliatelles?).*\\bcuit",150,0,0,[158,5.8,30.86,0.93,1.8,0.56,0.18,0,1,44,7,1.28]],
 ["gnocchis?(?![a-z])",160,5,{"paquet":500},[158,5.8,30.86,0.93,1.8,0.56,0.18,0,1,44,7,1.28]],
 ["tortellinis?(?![a-z])|raviolis?(?![a-z])",120,5,{"paquet":350},[289,11.26,55.72,2.1,0,0,0.48,73,27,272,43,3.3]],
-["lasagnes?(?![a-z])",100,20,{"paquet":375},[371,13.04,74.67,1.51,3.2,2.67,0.28,0,6,223,21,3.3]],
+["lasagnes?(?![a-z])",100,20,{"paquet":375,"feuille":20},[371,13.04,74.67,1.51,3.2,2.67,0.28,0,6,223,21,3.3]],
 ["pates(?![a-z])|spagh\\w*(?![a-z])|macaronis?(?![a-z])|pennes?(?![a-z])|linguines?(?![a-z])|fett?uc\\w*(?![a-z])|rotinis?(?![a-z])|fusillis?(?![a-z])|farfalles?(?![a-z])|rigatonis?(?![a-z])|orzo(?![a-z])|coquilles(?![a-z])|cannellonis?(?![a-z])|manicottis?(?![a-z])|tagliatelles?(?![a-z])",105,15,{"paquet":454,"sac":454,"boîte":375},[371,13.04,74.67,1.51,3.2,2.67,0.28,0,6,223,21,3.3]],
 ["riz.*\\bcuit",165,0,0,[130,2.69,28.17,0.28,0.4,0.05,0.08,0,1,35,10,0.2]],
 ["riz (?:brun|complet|sauvage)(?![a-z])",195,0,0,[367,7.54,76.25,3.2,3.6,0.66,0.59,0,5,250,9,1.29]],
@@ -473,14 +484,14 @@ function nutOf(r){if(r.v)return{steps:r.steps||[],nut:r.nut||null,par:r.nutPar||
 ["echalotes? (?:francaises?|grises?|seches?)(?![a-z])|echalotes?(?![a-z])",160,25,0,[72,2.5,16.8,0.1,3.2,7.87,0.02,0,12,334,37,1.2]],
 ["oignons?(?![a-z])",160,120,{"tranche":15},[40,1.1,9.34,0.1,1.7,4.24,0.04,0,4,146,23,0.21]],
 ["tetes? d'ail(?![a-z])",140,40,0,[149,6.36,33.06,0.5,2.1,1,0.09,0,17,401,181,1.7]],
-["ail(?![a-z])",140,3,{"gousse":3,"tete":40},[149,6.36,33.06,0.5,2.1,1,0.09,0,17,401,181,1.7]],
+["ail(?![a-z])",140,3,{"gousse":3,"tete":40,"achat":40},[149,6.36,33.06,0.5,2.1,1,0.09,0,17,401,181,1.7]],
 ["poireaux?(?![a-z])",95,150,0,[61,1.5,14.15,0.3,1.8,3.9,0.04,0,20,180,59,2.1]],
 ["patates? douces?(?![a-z])",140,150,0,[86,1.57,20.12,0.05,3,4.18,0.02,0,55,337,30,0.61]],
 ["frites(?![a-z])",100,0,{"sac":750},[166,2.56,22.22,7.47,2.4,0.34,1.84,0,380,381,14,0.72]],
 ["pommes? de terre(?![a-z])|patates?(?![a-z])|grelots?(?![a-z])|rattes?(?![a-z])",160,170,{"sac":2270},[77,2.05,17.49,0.09,2.1,0.82,0.03,0,6,425,12,0.81]],
 ["carottes?(?![a-z])",130,61,{"sac":907},[41,0.93,9.58,0.24,2.8,4.74,0.04,0,69,320,33,0.3]],
 ["celeri-rave(?![a-z])",160,400,0,[42,1.5,9.2,0.3,1.8,1.6,0.08,0,100,300,43,0.7]],
-["celeri(?![a-z])",107,40,{"branche":40,"pied":500},[16,0.69,2.97,0.17,1.6,1.34,0.04,0,80,260,40,0.2]],
+["celeri(?![a-z])",107,40,{"branche":40,"pied":500,"achat":500},[16,0.69,2.97,0.17,1.6,1.34,0.04,0,80,260,40,0.2]],
 ["tomates? (?:cerises?|raisins?)(?![a-z])",158,15,0,[18,0.88,3.89,0.2,1.2,2.63,0.03,0,5,237,10,0.27]],
 ["tomates?(?![a-z])",190,123,{"conserve":796,"boîte":796,"tranche":20},[18,0.88,3.89,0.2,1.2,2.63,0.03,0,5,237,10,0.27]],
 ["(?:poivrons?|piments?) rotis?(?![a-z])",150,100,{"pot":250},[31,0.99,6.03,0.3,2.1,4.2,0.03,0,4,211,7,0.43]],
@@ -492,11 +503,11 @@ function nutOf(r){if(r.v)return{steps:r.steps||[],nut:r.nut||null,par:r.nutPar||
 ["choux?-? ?fleurs?(?![a-z])",113,600,{"tete":600},[25,1.92,4.97,0.28,2,1.91,0.13,0,30,299,22,0.42]],
 ["choux?.*bruxelles",93,19,0,[43,3.38,8.95,0.3,3.8,2.2,0.06,0,25,389,42,1.4]],
 ["(?:choux? )?(?:kale|frise)(?![a-z])",70,200,0,[49,4.28,8.75,0.93,3.6,2.26,0.09,0,38,491,150,1.47]],
-["salade de chou(?![a-z])|melange.*chou|choux?(?![a-z])|bok choy(?![a-z])|pak choi(?![a-z])",90,900,0,[25,1.28,5.8,0.1,2.5,3.2,0.03,0,18,170,40,0.47]],
+["salade de chou(?![a-z])|melange.*chou|choux?(?![a-z])|bok choy(?![a-z])|pak choi(?![a-z])",90,900,{"feuille":25},[25,1.28,5.8,0.1,2.5,3.2,0.03,0,18,170,40,0.47]],
 ["choucroute(?![a-z])",150,0,0,[19,0.91,4.28,0.14,2.9,1.78,0.03,0,661,170,30,1.47]],
-["epinards?(?![a-z])",32,10,{"sac":312,"paquet":300,"botte":300},[23,2.86,3.63,0.39,2.2,0.42,0.06,0,79,558,99,2.71]],
+["epinards?(?![a-z])",32,10,{"sac":312,"paquet":300,"botte":300,"feuille":2},[23,2.86,3.63,0.39,2.2,0.42,0.06,0,79,558,99,2.71]],
 ["feuilles? de laitue(?![a-z])",50,10,0,[17,1.23,3.29,0.3,2.1,1.19,0.04,0,8,247,33,0.97]],
-["(?:coeurs?.*)?(?:laitues?|romaines?|mesclun|roquette|verdures?|salade|cresson|endives?|radicchio)",45,400,{"sac":142,"paquet":142,"pied":400},[17,1.23,3.29,0.3,2.1,1.19,0.04,0,8,247,33,0.97]],
+["(?:coeurs?.*)?(?:laitues?|romaines?|mesclun|roquette|verdures?|salade|cresson|endives?|radicchio)",45,400,{"sac":142,"paquet":142,"pied":400,"feuille":10},[17,1.23,3.29,0.3,2.1,1.19,0.04,0,8,247,33,0.97]],
 ["concombres?(?![a-z])",115,300,{"tranche":7},[15,0.65,3.63,0.11,0.5,1.67,0.04,0,2,147,16,0.28]],
 ["courgettes?(?![a-z])|zucchinis?(?![a-z])",125,200,0,[17,1.21,3.11,0.32,1,2.5,0.08,0,8,261,16,0.37]],
 ["courges? spaghetti(?![a-z])",110,900,0,[31,0.64,6.91,0.57,1.5,2.76,0.12,0,17,108,23,0.31]],
@@ -517,7 +528,7 @@ function nutOf(r){if(r.v)return{steps:r.steps||[],nut:r.nut||null,par:r.nutPar||
 ["panais(?![a-z])",140,120,0,[75,1.2,17.99,0.3,4.9,4.8,0.05,0,10,375,36,0.59]],
 ["radis(?![a-z])",122,5,0,[16,0.68,3.4,0.1,1.6,1.86,0.03,0,39,233,25,0.34]],
 ["gingembre.*(?:moulu|poudre)",85,0,0,[335,8.98,71.62,4.24,14.1,3.39,2.6,0,27,1320,114,19.8]],
-["gingembre(?![a-z])",100,15,0,[80,1.82,17.77,0.75,2,1.7,0.2,0,13,415,16,0.6]],
+["gingembre(?![a-z])",100,15,{"achat":100},[80,1.82,17.77,0.75,2,1.7,0.2,0,13,415,16,0.6]],
 ["fenouil(?![a-z])",92,235,0,[31,1.24,7.3,0.2,3.1,3.93,0.09,0,52,414,49,0.73]],
 ["artichauts?(?![a-z])",170,40,{"conserve":240,"boîte":240,"pot":170},[38,2.63,7.75,0.43,3.9,0,0.1,0,47,248,19,0.5]],
 ["chataignes? d'eau(?![a-z])",130,8,{"conserve":140,"boîte":140},[97,1.4,23.94,0.1,3,4.8,0.03,0,14,584,11,0.06]],
@@ -562,10 +573,10 @@ function nutOf(r){if(r.v)return{steps:r.steps||[],nut:r.nut||null,par:r.nutPar||
 ["persil.*(?:seche|sechee|flocon)",25,0,0,[292,26.63,50.64,5.48,26.7,7.27,1.38,0,452,2683,1140,22.04]],
 ["persil(?![a-z])",63,0,{"botte":60,"branche":1},[36,2.97,6.33,0.79,3.3,0.85,0.13,0,56,554,138,6.2]],
 ["basilic.*(?:seche|sechee)",35,0,0,[233,22.98,47.75,4.07,37.7,1.71,2.16,0,76,2630,2240,89.8]],
-["feuilles? de basilic(?![a-z])|basilic(?![a-z])",25,0.5,{"botte":30,"branche":2},[23,3.15,2.65,0.64,1.6,0.3,0.04,0,4,295,177,3.17]],
+["feuilles? de basilic(?![a-z])|basilic(?![a-z])",25,0.5,{"botte":30,"branche":2,"feuille":0.5},[23,3.15,2.65,0.64,1.6,0.3,0.04,0,4,295,177,3.17]],
 ["coriandre.*(?:moulu|graine)",80,0,0,[298,12.37,54.99,17.77,41.9,0,0.99,0,35,1267,709,16.32]],
 ["coriandre(?![a-z])",17,0,{"botte":60,"branche":2},[23,2.13,3.67,0.52,2.8,0.87,0.01,0,46,521,67,1.77]],
-["menthe(?![a-z])",25,0.1,{"botte":30,"branche":1.5},[70,3.75,14.89,0.94,8,0,0.25,0,31,569,243,5.08]],
+["menthe(?![a-z])",25,0.1,{"botte":30,"branche":1.5,"feuille":0.1},[70,3.75,14.89,0.94,8,0,0.25,0,31,569,243,5.08]],
 ["aneth(?![a-z])",10,0,{"botte":30,"branche":1},[43,3.46,7.02,1.12,2.1,0,0.06,0,61,738,208,6.59]],
 ["ciboulette(?![a-z])",50,1,{"botte":25,"brin":1},[30,3.27,4.35,0.73,2.5,1.85,0.15,0,3,296,92,1.6]],
 ["thym(?![a-z])",40,0,{"branche":1},[101,5.56,24.45,1.68,14,0,0.47,0,9,609,405,17.45]],
@@ -580,10 +591,10 @@ function nutOf(r){if(r.v)return{steps:r.steps||[],nut:r.nut||null,par:r.nutPar||
 ["cayenne(?![a-z])",90,0,0,[318,12.01,56.63,17.27,27.2,10.34,3.26,0,30,2014,148,7.8]],
 ["clous? de girofle(?![a-z])|girofle(?![a-z])",105,0.1,0,[274,5.97,65.53,13,33.9,2.38,3.95,0,277,1020,632,11.83]],
 ["quatre-epices(?![a-z])|toute-epice(?![a-z])|piment de la jamaique(?![a-z])",100,0,0,[263,6.09,72.12,8.69,21.6,0,2.55,0,77,1044,661,7.06]],
-["feuilles? de laurier(?![a-z])|laurier(?![a-z])",10,0.2,0,[313,7.61,74.97,8.36,26.3,0,2.28,0,23,529,834,43]],
+["feuilles? de laurier(?![a-z])|laurier(?![a-z])",10,0.2,{"feuille":0.2},[313,7.61,74.97,8.36,26.3,0,2.28,0,23,529,834,43]],
 ["origan(?![a-z])",50,0,0,[265,9,68.92,4.28,42.5,4.09,1.55,0,25,1260,1597,36.8]],
 ["poivre(?![a-z])",115,0,0,[251,10.39,63.95,3.26,25.3,0.64,1.39,0,20,1329,443,9.71]],
-["(?:sauge|estragon|marjolaine|sarriette|herbes?|epices?|assaisonnement|safran|cardamome|anis|citronnelle).*",50,0,{"branche":1},[265,9,68.92,4.28,42.5,4.09,1.55,0,25,1260,1597,36.8]],
+["(?:sauge|estragon|marjolaine|sarriette|herbes?|epices?|assaisonnement|safran|cardamome|anis|citronnelle).*",50,0,{"branche":1,"feuille":0.3},[265,9,68.92,4.28,42.5,4.09,1.55,0,25,1260,1597,36.8]],
 ["vin blanc(?![a-z])|vin rose(?![a-z])|champagne(?![a-z])|vermouth(?![a-z])|mirin(?![a-z])|sake(?![a-z])",248,0,{"bouteille":750},[82,0.07,2.6,0,0,0.96,0,0,5,71,9,0.27]],
 ["vin(?![a-z])|porto(?![a-z])|marsala(?![a-z])|xeres(?![a-z])",249,0,{"bouteille":750},[85,0.07,2.61,0,0,0.62,0,0,4,127,8,0.46]],
 ["bieres?(?![a-z])",250,341,{"conserve":355,"bouteille":341},[43,0.46,3.55,0,0,0,0,0,4,27,4,0.02]],
@@ -624,7 +635,7 @@ const KW=[
 ['Ingrédients à pâtisserie','levure|poudre a|bicarbonate|vanille|cacao|pepites|fecule|gelatine|fondant|pate (feuil|bris)'],['Croustilles et maïs soufflé','chips|croustille|popcorn|souffle|doritos|nachos'],
 ['Vinaigres','vinaigre'],['Huiles','huile'],['Sauces et condiments','sauce|ketchup|moutarde|mayonnaise|relish|salsa|vinaigrette|sriracha|tamari|pesto|houmous|tabasco|harissa|miso|raifort'],['Marinades et olives','olive|cornichon|marine|capre'],
 ['Beurre et margarine','beurre|margarine|ghee'],['Yogourt','yogourt|yaourt|yogurt|kefir|skyr'],['Fromages','fromage|cheddar|mozza|parmesan|feta|brie|gruyere|ricotta|gouda|cottage|bocconcini|suisse|havarti|chevre'],['Crème','creme'],['Lait','laits?(?![a-z])|babeurre'],['Œufs','oeuf|jaunes? d|blancs? d.oe'],
-['Saucisses et bacon','saucisse|bacon|merguez|chorizo'],['Charcuteries','jambon|salami|pepperoni|prosciutto|pate de foie|cretons|smoked|pastrami|charcuterie'],['Poulet et volaille','poulet|dinde|canard|volaille'],['Bœuf','boeuf|steak|bavette|roti|bifteck'],['Porc','porc|cotelette|cotes levees'],['Veau, agneau et gibier','veau|agneau|cerf|orignal|gibier|lapin'],
+['Saucisses et bacon','saucisse|bacon|merguez|chorizo'],['Charcuteries','jambon|salami|pepperoni|prosciutto|pate de foie|cretons|smoked|pastrami|charcuterie'],['Poulet et volaille','poulet|dinde|canard|volaille'],['Bœuf','boeuf|steak|bavette|roti(?! de (?:porc|veau|dinde|agneau|poulet))|bifteck'],['Porc','porc|cotelette|cotes levees'],['Veau, agneau et gibier','veau|agneau|cerf|orignal|gibier|lapin'],
 ['Fruits de mer','crevette|petoncle|moule|homard|crabe|huitre|calmar|palourde|pieuvre'],['Poissons','saumon|poisson|truite|morue|tilapia|sole|aiglefin|fletan|dore|maquereau|bar '],
 ['Tofu et substituts','tofu|tempeh|seitan|beyond|vege'],['Légumineuses','lentille|pois chiche|haricots? (rouge|noir|blanc|pinto)|feve|legumineuse|edamame'],
 ['Tortillas et pitas','tortilla|pita|naan|wrap'],['Pâtisseries et viennoiseries','croissant|muffin|gateau|tarte|beigne|brioche|danoise|chocolatine'],['Pains','pain|bagel|baguette|ciabatta'],
@@ -691,7 +702,8 @@ epicerie:()=>`<h1>Épicerie</h1><form data-f="quick" data-c="grocery"><input id=
 function renderTop(){const d=view.startsWith('r-');$('top').hidden=d;if(!d)$('topin').innerHTML=(TOPS[view]||TOPS.recettes)()}
 const pantryT=()=>S.pantry.map(p=>p.t?p:Object.assign(p,{t:toks(p.name)}));
 const plural=(n,a,b)=>n+' '+(n>1?b||a+'s':a);
-function stateTag(st){return!st.n?'':!st.miss.length?'<span class="tag ok">Tout est là</span>':`<span class="tag no">Il manque ${st.miss.length}</span>`}
+const had=a=>a.map(p=>fmt(p.qty,p.unit)).filter(Boolean).join(' + ');
+function stateTag(st){return!st.n?'':!st.miss.length?(st.doubt.length?`<span class="tag">À vérifier ${st.doubt.length}</span>`:'<span class="tag ok">Tout est là</span>'):`<span class="tag no">Il manque ${st.miss.length}</span>`}
 const hit=(r,q)=>{const words=plain(q).split(/[\s,]+/).filter(Boolean).map(x=>x.length>3?x.replace(/[sx]$/,''):x),t=plain([r.title,r.type,r.source,...(r.ing||[])].join(' '));return words.every(x=>t.includes(x))};
 /* ---------- paramètres (téléphone) ---------- */
 const APK='https://raw.githubusercontent.com/MARKY348/recettes-app/main/Recettes.apk',MAJ={msg:'',busy:0};
@@ -728,7 +740,7 @@ recettes(L){const R=[...S.recipes].sort((a,b)=>(b.at||0)-(a.at||0));
 cuisiner(L){if(!S.recipes.length||!S.pantry.length){L.innerHTML=`<div class="empty">${draw('bowl')}<h2>${S.recipes.length?'Remplis ton garde-manger':'Ajoute d’abord quelques recettes'}</h2><p>Je compare tes recettes avec ce que tu as à la maison, et je te montre celles que tu peux faire tout de suite.</p><a href="#${S.recipes.length?'garde-manger':'recettes'}" class="tag" style="padding:12px 18px;color:inherit">${S.recipes.length?'Ouvrir le garde-manger':'Ouvrir les recettes'}</a></div>`;return}
  const p=pantryT(),A=S.recipes.filter(r=>hit(r,S.q.c||'')).map(r=>({r,s:recipeState(r,p)})).filter(x=>x.s.n).sort((a,b)=>a.s.miss.length-b.s.miss.length||a.r.title.localeCompare(b.r.title));
  const G=[['Prêtes à cuisiner',x=>!x.s.miss.length],['Il manque 1 à 3 ingrédients',x=>x.s.miss.length>0&&x.s.miss.length<4],['Il faut passer à l’épicerie',x=>x.s.miss.length>3]];
- L.innerHTML=(G.map(([t,f])=>{const a=A.filter(f);return a.length?`<section class="grp"><h2>${t}</h2>${a.map(({r,s})=>`<a class="wide" href="#r-${esc(r.id)}">${pic(r,0)}<div><h3>${esc(r.title)}</h3><p>${s.miss.length?'Il manque: '+esc(s.miss.slice(0,4).map(m=>m.name).join(', '))+(s.miss.length>4?` et ${s.miss.length-4} de plus`:''):[r.minutes&&r.minutes+' min','tout est à la maison'].filter(Boolean).join(', ')}</p></div></a>`).join('')}</section>`:''}).join('')||'<p>Aucune recette avec ces ingrédients.</p>')+'<p class="sm">Le sel, le poivre et l’eau sont toujours considérés comme disponibles.</p>'},
+ L.innerHTML=(G.map(([t,f])=>{const a=A.filter(f);return a.length?`<section class="grp"><h2>${t}</h2>${a.map(({r,s})=>`<a class="wide" href="#r-${esc(r.id)}">${pic(r,0)}<div><h3>${esc(r.title)}</h3><p>${s.miss.length?'Il manque: '+esc(s.miss.slice(0,4).map(m=>m.name).join(', '))+(s.miss.length>4?` et ${s.miss.length-4} de plus`:''):[r.minutes&&r.minutes+' min',s.doubt.length?'à vérifier: '+esc(s.doubt.slice(0,4).map(m=>m.name).join(', ')):'tout est à la maison'].filter(Boolean).join(', ')}</p></div></a>`).join('')}</section>`:''}).join('')||'<p>Aucune recette avec ces ingrédients.</p>')+'<p class="sm">Le sel, le poivre et l’eau sont toujours considérés comme disponibles.</p>'},
 epicerie(L){const g=S.grocery,n=g.filter(i=>i.done).length;
  if(!g.length){L.innerHTML=`<div class="empty">${draw('plate')}<h2>La liste est vide</h2><p>Ouvre une recette et ajoute ce qui te manque en une touche, ou écris un article ci-dessus.</p></div>`;return}
  L.innerHTML=`<div class="acts" style="margin:0 0 18px">${n?`<button class="pri" data-a="store">Ranger ${plural(n,'achat')} dans le garde-manger</button>`:''}<button class="sec" data-a="copy">Copier la liste</button></div>${grouped(g,i=>`<div class="it ${i.done?'done':''}"><button class="ck" role="checkbox" aria-checked="${!!i.done}" data-a="tick" data-id="${esc(i.id)}" aria-label="${esc(i.name)}"><i>${ic('ok')}</i></button><button class="nm" data-a="edit" data-c="grocery" data-id="${esc(i.id)}">${esc(i.name)}${i.for?`<br><small>${esc(i.for)}</small>`:''}</button><span class="q">${esc(fmt(i.qty,i.unit))}</span><button class="x" data-a="rm" data-c="grocery" data-id="${esc(i.id)}" aria-label="Retirer ${esc(i.name)}">${ic('x')}</button></div>`)}`}};
@@ -743,10 +755,10 @@ function detail(L,id){const r=S.recipes.find(x=>x.id===id);if(!r){L.innerHTML='<
  const base=r.servings||0,sv=S.mult[id]||base,mult=base?sv/base:1,s=recipeState(r,pantryT(),mult),url=/^https:\/\//.test(r.url||'')?r.url:'',dn=S.done[id]||{},{steps,notes}=nutOf(r);
  L.innerHTML=`<button class="back" data-a="back">${ic('back')} Recettes</button><article class="det"><div class="hd">${pic(r,0)}<h1>${esc(r.title)}</h1><p class="sm">${esc([r.type,r.minutes&&r.minutes+' min',r.source].filter(Boolean).join(' · '))}${url?` · <a style="color:inherit" href="${esc(url)}" target="_blank" rel="noopener">Voir la publication</a>`:''}</p>
  <div class="acts" style="margin:0"><button class="sec" data-a="fav" data-id="${esc(id)}" aria-pressed="${!!r.fav}">${r.fav?'Retirer des favoris':'Mettre en favori'}</button><button class="sec" data-a="editR" data-id="${esc(id)}">Modifier</button><button class="sec red" data-a="rmR" data-id="${esc(id)}">Supprimer</button></div>
- ${s.n?`<div class="sum ${s.miss.length?'no':''}"><b>${s.miss.length?`Il te manque ${plural(s.miss.length,'ingrédient')}`:'Tu as tout ce qu’il faut'}</b>${s.miss.length?`<button class="pri" data-a="toGro" data-id="${esc(id)}">Ajouter à l’épicerie</button>`:''}<button class="${s.miss.length?'sec':'pri'}" data-a="cook" data-id="${esc(id)}">J’ai cuisiné cette recette</button></div>`:''}${nutBox(r)}${notes?`<section class="note"><h2>Notes</h2><p style="white-space:pre-line;margin:6px 0 0">${esc(notes)}</p></section>`:''}</div>
+ ${s.n?`<div class="sum ${s.miss.length?'no':''}"><b>${s.miss.length?`Il te manque ${plural(s.miss.length,'ingrédient')}`:s.doubt.length?`${plural(s.doubt.length,'quantité')} à vérifier`:'Tu as tout ce qu’il faut'}</b>${s.miss.length?`<p style="margin:0">${esc(s.miss.map(i=>i.name+(i.c.need!=null?` (${fmt(i.c.need,i.unit)})`:'')).join(', '))}</p>`:''}${s.miss.length?`<button class="pri" data-a="toGro" data-id="${esc(id)}">Ajouter à l’épicerie</button>`:''}<button class="${s.miss.length?'sec':'pri'}" data-a="cook" data-id="${esc(id)}">J’ai cuisiné cette recette</button></div>`:''}${nutBox(r)}${notes?`<section class="note"><h2>Notes</h2><p style="white-space:pre-line;margin:6px 0 0">${esc(notes)}</p></section>`:''}</div>
  <div style="display:grid;gap:26px;align-content:start"><section><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px"><h2>Ingrédients</h2>${base?`<span class="step"><button data-a="sv" data-d="-1" data-id="${esc(id)}" aria-label="Moins de portions">−</button><b>${plural(sv,'portion')}</b><button data-a="sv" data-d="1" data-id="${esc(id)}" aria-label="Plus de portions">+</button></span>`:''}</div>
- ${s.rows.map((i,n)=>i.head?`<h3 style="margin-top:16px">${esc(i.head)}</h3>`:`<div class="it"><span class="dot ${i.c.s==='free'?'n':i.c.s==='ok'?'':'no'}"></span><div class="nm">${i.qty!=null?`<b>${esc(fmt(i.qty*mult,i.unit))}</b> `:''}${esc(i.name)}${i.note?` <small>${esc(i.note)}</small>`:''}${i.c.s==='short'?`<br><small>Il en manque ${esc(fmt(i.c.need,i.unit))}</small>`:''}</div>${i.c.s==='no'?`<button class="sec" data-a="have" data-n="${n}" data-id="${esc(id)}">J’en ai</button>`:i.c.s==='ok'?`<button class="x" style="width:auto;padding:0 8px" data-a="want" data-n="${n}" data-id="${esc(id)}">À acheter</button>`:''}</div>`).join('')||'<p>Aucun ingrédient inscrit.</p>'}
- <p class="sm" style="margin-top:10px">Point plein: tu l’as. Cercle rouge: il en manque.</p></section>
+ ${s.rows.map((i,n)=>i.head?`<h3 style="margin-top:16px">${esc(i.head)}</h3>`:`<div class="it"><span class="dot ${({free:'n',ok:'',short:'half',doubt:'maybe'})[i.c.s]??'no'}"></span><div class="nm">${i.qty!=null?`<b>${esc(fmt(i.qty*mult,i.unit))}</b> `:''}${esc(i.name)}${i.note?` <small>${esc(i.note)}</small>`:''}${i.c.s==='short'?`<br><small>Tu as ${esc(had(i.c.items))}.</small> <small class="lack">Il manque ${i.c.near?'environ ':''}${esc(fmt(i.c.need,i.unit))}.</small>`:i.c.s==='doubt'?`<br><small>Tu as ${esc(had(i.c.items))}. Vérifie si c’est assez.</small>`:''}</div>${i.c.s==='no'?`<button class="sec" data-a="have" data-n="${n}" data-id="${esc(id)}">J’en ai</button>`:i.c.s==='ok'||i.c.s==='doubt'?`<button class="x" style="width:auto;padding:0 8px" data-a="want" data-n="${n}" data-id="${esc(id)}">À acheter</button>`:''}</div>`).join('')||'<p>Aucun ingrédient inscrit.</p>'}
+ <p class="sm" style="margin-top:10px">Point plein: tu en as assez. Moitié rouge: tu n’en as pas assez. Cercle rouge: tu n’en as pas. Cercle gris: quantité à vérifier.</p></section>
  ${steps.length?`<section><h2>Préparation</h2><ol class="st">${steps.map((t,n)=>`<li data-a="stepd" data-id="${esc(id)}" data-n="${n}" class="${dn[n]?'done':''}">${esc(t)}</li>`).join('')}</ol></section>`:''}</div></article>`}
 /* ---------- formulaires ---------- */
 const D=$('dlg');
@@ -871,7 +883,7 @@ copy:()=>{const cs=allCats(),s=S.grocery.filter(i=>!i.done).sort((a,b)=>cs.index
 toGro:t=>{const r=rec(t.dataset.id),m=state(r.id).miss;return addTo('grocery',m.map(i=>buy(i,r,i.c.need)),`${plural(m.length,'ingrédient')} à l’épicerie`)},
 want:t=>{const r=rec(t.dataset.id),i=state(r.id).rows[t.dataset.n];return addTo('grocery',[buy(i,r,i.qty)],`${cap(i.name)}: à l’épicerie`)},
 have:t=>{const r=rec(t.dataset.id),i=state(r.id).rows[t.dataset.n];return addTo('pantry',[{name:cap(i.name.split(/\s+ou\s+/i)[0]),qty:null,unit:'',cat:guessCat(i.name)}],`${cap(i.name)}: au garde-manger`)},
-cook:t=>{const r=rec(t.dataset.id),m=r.servings?(S.mult[r.id]||r.servings)/r.servings:1,seen=new Map;for(const i of state(r.id).rows){if(!i.c?.items)continue;let need=i.qty==null?null:i.qty*m*fam(i.unit)[1];for(const p of i.c.items){const e=seen.get(p.id)||{id:p.id,name:p.name,qty:p.qty,unit:p.unit,left:p.qty};seen.set(p.id,e);if(need!=null&&p.qty!=null&&fam(p.unit)[0]===fam(i.unit)[0]){const k=fam(p.unit)[1],u=Math.min(e.left*k,need);e.left=+(e.left-u/k).toFixed(2);need-=u}}}open('cook',{items:[...seen.values()]})},
+cook:t=>{const r=rec(t.dataset.id),m=r.servings?(S.mult[r.id]||r.servings)/r.servings:1,seen=new Map;for(const i of state(r.id).rows){if(!i.c?.items)continue;let need=i.qty==null?null:i.qty*m;for(const p of i.c.items){const e=seen.get(p.id)||{id:p.id,name:p.name,qty:p.qty,unit:p.unit,left:p.qty};seen.set(p.id,e);const k=need!=null&&p.qty>0?conv(p,i)/p.qty:0;if(k>0){const u=Math.min(e.left*k,need);e.left=+(e.left-u/k).toFixed(2);need-=u}}}open('cook',{items:[...seen.values()]})},
 saveK:async()=>{const jobs=[],undo=[];S.draft.data.items.forEach((i,n)=>{const v=num($('k'+n).value),old=S.pantry.find(p=>p.id===i.id);if(!old||v===(old.qty??null)||v==null)return;jobs.push(v===0?del('pantry',i.id):put('pantry',i.id,{...old,qty:v}));undo.push(put('pantry',i.id,old))});if(await act(jobs,jobs.length?'Garde-manger mis à jour':'Rien à changer',jobs.length?undo:null))shut()}};
 const LOCK=new Set(['saveR','saveV','saveK','toGro','want','have','store','tick','fav','rm','rmR']);
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const f=A[t.dataset.a];if(LOCK.has(t.dataset.a))once(()=>f(t));else f(t)});
