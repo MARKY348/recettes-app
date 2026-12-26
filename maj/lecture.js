@@ -9,6 +9,8 @@ function rows(L){const out=[];for(const l of [...L].sort((a,b)=>a.y-b.y)){let be
 /* ordre de lecture: repère le plus grand bloc en deux colonnes, puis recommence dans chaque partie */
 function order(L){if(L.length<6)return rows(L);const S=[...L].sort((a,b)=>a.y-b.y),n=S.length,H=med(L.map(l=>l.h));let best;
  for(let i=0;i<n;i++)for(let j=n;j-i>=6&&(!best||j-i>best.j-best.i);j--){const B=S.slice(i,j).sort((a,b)=>a.x-b.x);let r=-1e9;for(let k=0;k<B.length;k++){if(k>=3&&B.length-k>=3&&B[k].x-r>H*.6){const A=B.slice(0,k),Z=B.slice(k);if(med(A.map(a=>a.w))>H*3.5&&med(Z.map(a=>a.w))>H*3.5){best={i,j,A,Z};break}}r=Math.max(r,B[k].x+B[k].w)}if(best?.i===i&&best.j===j)break}
+ /* un titre comme « Note », seul sous la colonne de gauche, va avec le texte pleine largeur qui le suit */
+ if(best){const nx=S[best.j],t=best.A.reduce((a,b)=>b.y>a.y?b:a);if(nx&&best.A.length>1&&t.text.length<28&&(isNote(t.text)||NHEAD.test(plain(t.text)))&&nx.y-t.y<H*3.5&&Math.abs(nx.x-t.x)<H*2)return[...rows(S.slice(0,best.i)),...order(best.A.filter(l=>l!==t)),...order(best.Z),...order([t,...S.slice(best.j)])]}
  return best?[...rows(S.slice(0,best.i)),...order(best.A),...order(best.Z),...order(S.slice(best.j))]:rows(L)}
 /* ---------- recette ---------- */
 const mins=s=>{const p=plain(s);let t=0,m;if(m=p.match(/(\d+)\s*(?:h|heures?)\b\s*(?:et\s*)?(\d+)?/))t+=m[1]*60+(+m[2]||0);else if(m=p.match(/(\d+)\s*(?:min|mn|m\b)/))t+=+m[1];return t};
@@ -19,10 +21,11 @@ function recipe(pages,text){
  pages.forEach((p,n)=>order(level(p)).forEach(r=>src.push({t:r.text,h:r.h,n})));
  for(const l of String(text||'').split('\n'))src.push({t:l,h:0,n:99});
  const L=[];for(const o of src){let t=o.t.replace(/(\d)\uFE0F?\u20E3/g,'$1. ').replace(/#[\p{L}\p{N}_]+/gu,'').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').replace(/^[^\p{L}\p{N}½¼¾⅓⅔⅛@(]+/u,'').trim();const p=plain(t);if(!t||NOISE.test(p))continue;if(/^@?[a-z0-9]+(?:[._][a-z0-9]+)+$/i.test(t)||/^@\w+$/.test(t)){source||=t;continue}L.push({...o,t,p})}
+ const NS=nutSplit(L.map(l=>l.t));if(NS.nut){const K=[...NS.lines];for(let i=0;i<L.length;i++){const t=K[0],o=L[i].t.replace(/œ/g,'oe').replace(/Œ/g,'Oe').normalize('NFC');if(t!=null&&t===L[i].t)K.shift();else if(t!=null&&t.length>3&&o.includes(t)){L[i]={...L[i],t,p:plain(t)};K.shift()}else L.splice(i--,1)}}
  let serv=null,time=0,total=0;const rest=[];
  const isH=p=>/^(les )?ingredients?\b.{0,25}$/.test(p)&&!/^ingredients? (et|sec)/.test(p)?'i':/^(preparation|etapes?|methode|instructions?|directions?|marche a suivre|realisation|recette)\s*:?\s*$/.test(p)?'s':'';
  for(const l of L){const h=isH(l.p);let m;
-  if(m=l.p.match(/(?:portions?|personnes|rendement|donne|serves|servings)\s*:?\s*(?:environ )?(\d+)/)||l.p.match(/(?:^|pour )(\d+)(?:\s*(?:a|-)\s*\d+)?\s*(?:portions?|personnes|servings)/))serv??=+m[1];
+  if(m=l.p.match(/(?:portions?|personnes|rendement|donne|serves|servings)\s*:?\s*(?:environ )?(\d+)/)||l.p.match(/(?:^|pour |quantite\s*:?\s*|:\s*)(\d+)(?:\s*(?:a|-)\s*\d+)?\s*(?:portions?|personnes|servings)/))serv??=+m[1];
   const meta=/^(portions?|pour \d|\d+ (portions?|personnes)|rendement|donne|temps|preparation\s*:?\s*\d|cuisson\s*:?\s*\d|repos\s*:?\s*\d|refrigeration\s*:?\s*\d|total\s*:?\s*\d|pret en)/.test(l.p)&&l.t.length<90;
   if(meta){for(const m of l.p.matchAll(/(preparation|cuisson|repos|refrigeration|temps total|total|temps|pret en)[^\d]{0,14}(\d+\s*(?:h|heures?)(?:\s*(?:et\s*)?\d+)?|\d+\s*min\w*)/g)){const v=mins(m[2]);/total|pret/.test(m[1])?total=v:time+=v}continue}
   rest.push({...l,k:h})}
@@ -30,17 +33,24 @@ function recipe(pages,text){
  const isQ=l=>{const q=parse(l.t);return q.qty!=null&&!/^\d+\s*[.)]\s/.test(l.t)&&(q.unit||l.t.length<48)&&/^[\d½¼¾⅓⅔⅛]|^(une?|quelques|pincee) /i.test(l.p)};
  const cand=head.filter(l=>!isQ(l)&&!/^\d+[.)]/.test(l.t));let title=cand.length?cand.reduce((a,b)=>b.h>a.h*1.12?b:a):null,titre=title?.t||'';
  if(title){const i=rest.indexOf(title),nx=rest[i+1];if(title.h&&nx&&!nx.k&&nx.n===title.n&&Math.abs(nx.h-title.h)<title.h*.1&&nx.t.length<40&&!isQ(nx)&&title.h>1.25*med(rest.map(r=>r.h))){titre+=' '+nx.t;nx.used=1}title.used=1}
- let mode='';const ing=[],raw=[],notes=[];
+ /* étapes numérotées sans titre « Préparation »: « 1 Trancher… » puis « 2 Couper… » */
+ const act=/^(?:\p{Lu}[\p{Ll}-]*(?:er|ir|ez|dre|tre|ire)|Dans|Sur|Au|À|Pour|Préchauffe\p{Ll}*)(?!\p{L})/u,at=(t,n)=>[...t.matchAll(new RegExp('(?:^|[.!?:]\\s+)'+n+'\\s*[.)-]?\\s+(.*)','gu'))].some(m=>act.test(m[1]));
+ const one=rest.findIndex(l=>!l.used&&!l.k&&/^1\D/.test(l.t)&&at(l.t,1));if(one>0&&rest.slice(one,one+12).some(l=>at(l.t,2)))rest.splice(one,0,{t:'',p:'',h:0,n:rest[one].n,k:'s'});
+ let mode='';const ing=[],raw=[],notes=[],side=[];
  for(const l of rest){if(l.used)continue;if(l.k){mode=l.k;continue}
+  if(mode==='i'&&isNote(l.p)&&/^[\p{L} ]+$|^\p{L}+\s*(?::|\p{Lu})|^(?:se|peu\p{L}+ se) /iu.test(l.t))mode='n';
+  if(mode==='n'){if(/^\d+\s*[.)]\s*\D/.test(l.t))mode='s';else if(isQ(l)&&parse(l.t).unit)mode='i';else{side.push(l.t);continue}}
   const q=isQ(l),numd=/^\d+\s*[.)]\s*\D/.test(l.t)||/^etape \d/.test(l.p),cook=/°|\bminutes?\b|\bfour\b|\bmin\b/.test(l.p);
   if(mode==='s'||numd||(mode!=='i'&&!q&&(ing.length||l.t.length>60))||(mode==='i'&&!q&&(l.t.length>62&&!/,/.test(l.t)||cook&&l.t.length>14))){if(!(mode==='s'&&!raw.length&&!l.t))raw.push(l.t);if(!mode||mode==='i')if(numd||l.t.length>62)mode='s';continue}
-  if(mode==='i'||q){const pr=ing.length-1;if(!q&&pr>=0&&/^[a-zà-ÿ(]/.test(l.t)&&!/:$/.test(ing[pr]))ing[pr]+=' '+l.t;else ing.push(l.t);continue}
+  if(mode==='i'||q){const pr=ing.length-1;if(!q&&pr>=0&&/^[a-zà-ÿ(]/.test(l.t)&&!/:$/.test(ing[pr]))ing[pr]+=' '+l.t;else ing.push(l.t.replace(/[\s–—-]+$/,''));continue}
   notes.push(l.t)}
- const steps=[],nb=raw.filter(t=>/^\d+\s*[.)]/.test(t)).length>1;
+ {const o=[];let k=1;for(let t of raw){let m;if(k>2&&/^1\s*[.)-]?\s+\p{Lu}/u.test(t))k=1;while(m=t.match(new RegExp('(^|[.!?:]\\s+)'+k+'(?:\\s*[.)-]?\\s+(?=\\p{Lu})|\\s*[.)]?$)','u'))){const a=t.slice(0,m.index+m[1].length).trim();if(a)o.push(a);t=k+'. '+t.slice(m.index+m[0].length);k++;if(/^\d+\. $/.test(t))break;const h=t.match(/^\d+\. /)[0];if(!new RegExp('[.!?:]\\s+'+k+'\\s*[.)-]?\\s+\\p{Lu}','u').test(t.slice(h.length)))break}o.push(t)}if(k>2)raw.splice(0,raw.length,...o)}
+ let inN=false;const steps=[],nb=raw.filter(t=>/^\d+\s*[.)]/.test(t)).length>1;
  for(const t of raw){const n=/^\d+\s*[.)]\s*/.test(t),c=t.replace(/^(\d+\s*[.)]|[ée]tape \d+\s*[:.-]?)\s*/i,''),pv=steps[steps.length-1];
-  if(!pv||(nb?n:/[.!?:]$/.test(pv)&&/^[A-ZÀ-ÝŒ]/.test(c)))steps.push(c);else steps[steps.length-1]=pv.replace(/(\p{L})-$/u,'$1')+(/\p{Ll}-$/u.test(pv)&&/^\p{Ll}/u.test(c)?'':' ')+c}
+  if(n)inN=false;const nt=!n&&steps.length&&isNote(c);if(!pv||nt||(inN?false:nb?n:/[.!?:]$/.test(pv)&&/^[A-ZÀ-ÝŒ]/.test(c))){steps.push(c);if(nt)inN=/^(notes?|conseils?|astuces?|trucs?|variantes?|remarques?|conservation)\b/.test(plain(c))}else steps[steps.length-1]=pv.replace(/(\p{L})-$/u,'$1')+(/\p{Ll}-$/u.test(pv)&&/^\p{Ll}/u.test(c)?'':' ')+c}
+ const TD=tidy(steps);
  const ty=TY.find(([,r])=>new RegExp('\\b(?:'+r+')').test(plain(titre)));
- return{trouve:!!(ing.length||steps.filter(s=>s.length>25).length),titre:titre.replace(/^(.)(.*)$/,(m,a,b)=>m===m.toUpperCase()?a+b.toLowerCase():m),portions:serv,minutes:total||time||null,type:ty?ty[0]:'Plat principal',ingredients:ing,etapes:steps,source,notes:pages.length?'':notes.join('\n'),a_verifier:!ing.length?'je n’ai pas repéré les ingrédients.':!steps.length?'je n’ai pas repéré les étapes.':'compare les quantités avec l’original.'}}
+ return{nutrition:NS.nut&&{...NS.nut,par:NS.par},trouve:!!(ing.length||steps.filter(s=>s.length>25).length),titre:titre.replace(/^(.)(.*)$/,(m,a,b)=>m===m.toUpperCase()?a+b.toLowerCase():m),portions:serv,minutes:total||time||null,type:ty?ty[0]:'Plat principal',ingredients:ing,etapes:TD.steps,source,notes:[...(pages.length?[]:notes),...TD.notes,...(side.length?tidy(['',side.join(' ')]).notes:[])].join('\n'),a_verifier:!ing.length?'je n’ai pas repéré les ingrédients.':!steps.length?'je n’ai pas repéré les étapes.':'compare les quantités avec l’original.'}}
 /* ---------- facture ---------- */
 const STOPR=/sous.?total|sub.?total|^total\b|montant du|solde (du|a payer)/;
 const SKIP=/\b(tps|tvq|tvh|gst|qst|hst|taxes?|visa|mastercard|debit|interac|credit|carte|rabais|consigne|cons|depot|economi\w*|epargn\w*|points?|scene|air miles|monnaie|comptant|caiss\w*|merci|remise|arrondi|change|approb\w*|autoris\w*|escompte|coupon|telephone|tel|rue|boul\w*|facture|transaction|client|membre|succ|sac recycl\w*|sacs? (reutil\w*|plast\w*|papier|epicerie|ordure\w*|poubelle)|papier|essuie\w*|mouchoir\w*|savon|shampo\w*|dentifrice|deodorant|lessive|detergent|adoucissant|javel|nettoyant|eponge\w*|couches?|litiere|nourr\w* (chat|chien)|piles?|ampoules?|serviettes?|aluminium|pellicule|cadeau|revue|journal)\b/;
